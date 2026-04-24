@@ -1,0 +1,133 @@
+name: IPCXPCExample
+options:
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_CXX_LIBRARY: libc++
+    CLANG_ENABLE_OBJC_ARC: YES
+    CODE_SIGN_IDENTITY: "Apple Development: x1y@outlook.jp (GKBQJJ6AGA)"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: GKBQJJ6AGA
+    GENERATE_INFOPLIST_FILE: NO
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SWIFT_VERSION: "5.0"
+targets:
+  IPCXPCExample:
+    type: application
+    platform: macOS
+    sources:
+      - path: HostApp
+    info:
+      path: HostApp/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: "$(DEVELOPMENT_LANGUAGE)"
+        CFBundleExecutable: "$(EXECUTABLE_NAME)"
+        CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: "$(PRODUCT_NAME)"
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
+        NSHumanReadableCopyright: ""
+    dependencies:
+      - target: IPCXPCQuickLookExtension
+        embed: true
+      - target: BrokerService
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.sevenzip.IPCXPCExample
+        PRODUCT_NAME: IPCXPCExample
+  IPCXPCQuickLookExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: QuickLookExtension
+      - path: Shared/BrokerXPCProtocol.h
+      - path: Shared/SharedLogging.hpp
+    info:
+      path: QuickLookExtension/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: "$(DEVELOPMENT_LANGUAGE)"
+        CFBundleDisplayName: IPC XPC Quick Look
+        CFBundleExecutable: "$(EXECUTABLE_NAME)"
+        CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: "$(PRODUCT_NAME)"
+        CFBundlePackageType: XPC!
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
+        NSExtension:
+          NSExtensionAttributes:
+            QLSupportedContentTypes:
+              - org.7-zip.7-zip-archive
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PreviewViewController"
+        UTImportedTypeDeclarations:
+          - UTTypeConformsTo:
+              - public.archive
+              - public.data
+            UTTypeDescription: 7-Zip Archive
+            UTTypeIdentifier: org.7-zip.7-zip-archive
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - 7z
+              public.mime-type: application/x-7z-compressed
+    entitlements:
+      path: QuickLookExtension/QuickLookExtension.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.temporary-exception.apple-events:
+          - com.apple.finder
+        com.apple.security.temporary-exception.files.absolute-path.read-write:
+          - /
+        com.apple.security.temporary-exception.shared-memory:
+          - z7.bridge.bootstrap.v1
+          - z7.bridge.reqpool.v1
+    dependencies:
+      - sdk: QuickLookUI.framework
+      - sdk: SwiftUI.framework
+      - target: BrokerService
+        embed: true
+    settings:
+      base:
+        APPLICATION_EXTENSION_API_ONLY: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.sevenzip.IPCXPCExample.QuickLookExtension
+        PRODUCT_NAME: IPCXPCQuickLookExtension
+        SKIP_INSTALL: YES
+        SWIFT_OBJC_BRIDGING_HEADER: QuickLookExtension/QuickLookExtension-Bridging-Header.h
+  BrokerService:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: BrokerService
+      - path: Shared/BrokerXPCProtocol.h
+      - path: Shared/SharedLogging.hpp
+      - path: Shared/SharedState.hpp
+    info:
+      path: BrokerService/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: "$(DEVELOPMENT_LANGUAGE)"
+        CFBundleExecutable: "$(EXECUTABLE_NAME)"
+        CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundleName: "$(PRODUCT_NAME)"
+        CFBundlePackageType: XPC!
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        IPCWorkerPath: "$(SRCROOT)/build/MinimalWorker"
+        XPCService:
+          ServiceType: Application
+    dependencies:
+      - sdk: Foundation.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.sevenzip.broker
+        PRODUCT_NAME: app.sevenzip.broker
+        SKIP_INSTALL: YES
