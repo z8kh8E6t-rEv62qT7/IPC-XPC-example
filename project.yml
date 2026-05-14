@@ -78,18 +78,6 @@ targets:
               public.filename-extension:
                 - 7z
               public.mime-type: application/x-7z-compressed
-    entitlements:
-      path: QuickLookExtension/QuickLookExtension.entitlements
-      properties:
-        com.apple.security.app-sandbox: true
-        com.apple.security.files.user-selected.read-write: true
-        com.apple.security.temporary-exception.apple-events:
-          - com.apple.finder
-        com.apple.security.temporary-exception.files.absolute-path.read-write:
-          - /
-        com.apple.security.temporary-exception.shared-memory:
-          - z7.bridge.bootstrap.v1
-          - z7.bridge.reqpool.v1
     dependencies:
       - sdk: QuickLookUI.framework
       - sdk: SwiftUI.framework
@@ -98,6 +86,7 @@ targets:
     settings:
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: QuickLookExtension/QuickLookExtension.entitlements
         PRODUCT_BUNDLE_IDENTIFIER: app.sevenzip.IPCXPCExample.QuickLookExtension
         PRODUCT_NAME: IPCXPCQuickLookExtension
         SKIP_INSTALL: YES
